@@ -1,0 +1,2520 @@
+<!-- CRISPR Experiment 01 -->
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+      content="width=device-width, initial-scale=1.0">
+
+<title>CRISPR — Experiment 01</title>
+
+
+<style>
+
+/* =====================================================
+   GLOBAL
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html,
+body {
+
+    width: 100%;
+    height: 100%;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #101722 0%,
+            #05070a 70%
+        );
+
+    color: white;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    overflow: hidden;
+}
+
+
+/* =====================================================
+   START SCREEN
+===================================================== */
+
+#startScreen {
+
+    height: 100dvh;
+
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    padding: 25px;
+}
+
+
+.startBox {
+
+    width: 100%;
+
+    max-width: 500px;
+}
+
+
+.experiment {
+
+    color: #687080;
+
+    font-size: 12px;
+
+    letter-spacing: 6px;
+
+    margin-bottom: 20px;
+}
+
+
+.logo {
+
+    font-size: 52px;
+
+    font-weight: 800;
+
+    letter-spacing: 8px;
+
+    margin-bottom: 8px;
+}
+
+
+.subtitle {
+
+    color: #596170;
+
+    font-size: 11px;
+
+    letter-spacing: 3px;
+
+    margin-bottom: 45px;
+}
+
+
+.warning {
+
+    font-size: 22px;
+
+    margin-bottom: 18px;
+}
+
+
+.description {
+
+    color: #9299a6;
+
+    line-height: 1.7;
+
+    font-size: 15px;
+
+    margin-bottom: 35px;
+}
+
+
+.description strong {
+
+    color: white;
+}
+
+
+.beginButton {
+
+    background: white;
+
+    color: black;
+
+    border: none;
+
+    padding: 16px 38px;
+
+    border-radius: 4px;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    letter-spacing: 1px;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+
+.beginButton:hover {
+
+    transform: scale(1.05);
+}
+
+
+/* =====================================================
+   GAME SCREEN
+===================================================== */
+
+#gameScreen {
+
+    display: none;
+
+    height: 100dvh;
+
+    width: 100%;
+
+    position: relative;
+}
+
+
+.topBar {
+
+    height: 70px;
+
+    display: flex;
+
+    justify-content: space-around;
+
+    align-items: center;
+
+    background: rgba(8,11,17,0.96);
+
+    border-bottom: 1px solid #1d2430;
+
+    z-index: 10;
+}
+
+
+.stat {
+
+    text-align: center;
+
+    min-width: 70px;
+}
+
+
+.statTitle {
+
+    color: #626b78;
+
+    font-size: 9px;
+
+    letter-spacing: 2px;
+}
+
+
+.statValue {
+
+    font-size: 21px;
+
+    font-weight: bold;
+
+    margin-top: 5px;
+}
+
+
+#timer.warningTimer {
+
+    color: #ff304f;
+
+    animation:
+        timerPulse 0.6s infinite alternate;
+}
+
+
+@keyframes timerPulse {
+
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.15);
+    }
+
+}
+
+
+/* =====================================================
+   OUTBREAK BAR
+===================================================== */
+
+.outbreakContainer {
+
+    position: absolute;
+
+    top: 70px;
+
+    left: 0;
+
+    width: 100%;
+
+    height: 4px;
+
+    background: #171c24;
+
+    z-index: 9;
+}
+
+
+#outbreakBar {
+
+    height: 100%;
+
+    width: 20%;
+
+    background: #ff304f;
+
+    transition: width 0.25s;
+}
+
+
+/* =====================================================
+   GAME AREA
+===================================================== */
+
+#gameArea {
+
+    position: absolute;
+
+    top: 74px;
+
+    left: 0;
+
+    width: 100%;
+
+    height: calc(100dvh - 74px);
+
+    overflow: hidden;
+
+    touch-action: manipulation;
+}
+
+
+#gameArea::before {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 0;
+
+    background-image:
+
+        linear-gradient(
+            rgba(255,255,255,0.025) 1px,
+            transparent 1px
+        ),
+
+        linear-gradient(
+            90deg,
+            rgba(255,255,255,0.025) 1px,
+            transparent 1px
+        );
+
+    background-size: 40px 40px;
+
+    pointer-events: none;
+}
+
+
+/* =====================================================
+   CELLS
+===================================================== */
+
+.cell {
+
+    position: absolute;
+
+    width: 38px;
+
+    height: 38px;
+
+    border-radius: 50%;
+
+    cursor: pointer;
+
+    z-index: 5;
+
+    -webkit-tap-highlight-color: transparent;
+
+    user-select: none;
+}
+
+
+.cell::after {
+
+    content: "";
+
+    position: absolute;
+
+    inset: 7px;
+
+    border-radius: 50%;
+
+    border: 1px solid rgba(255,255,255,0.45);
+}
+
+
+.healthy {
+
+    background: #3d79ff;
+
+    box-shadow:
+        0 0 10px rgba(61,121,255,0.5),
+        0 0 25px rgba(61,121,255,0.2);
+
+    animation:
+        floatCell 1.8s infinite alternate ease-in-out;
+}
+
+
+.infected {
+
+    background: #ff304f;
+
+    box-shadow:
+        0 0 18px rgba(255,48,79,0.9),
+        0 0 35px rgba(255,48,79,0.4);
+
+    animation:
+        infectedPulse 0.55s infinite alternate;
+}
+
+
+@keyframes floatCell {
+
+    from {
+        transform: scale(0.9);
+    }
+
+    to {
+        transform: scale(1.05);
+    }
+
+}
+
+
+@keyframes infectedPulse {
+
+    from {
+        transform: scale(0.9);
+    }
+
+    to {
+        transform: scale(1.1);
+    }
+
+}
+
+
+/* =====================================================
+   HIT EFFECT
+===================================================== */
+
+.hit {
+
+    position: absolute;
+
+    pointer-events: none;
+
+    font-size: 15px;
+
+    font-weight: bold;
+
+    z-index: 20;
+
+    animation:
+        hitAnimation 0.7s forwards;
+}
+
+
+.goodHit {
+
+    color: #00ff9d;
+}
+
+
+.badHit {
+
+    color: #ff304f;
+}
+
+
+@keyframes hitAnimation {
+
+    0% {
+
+        opacity: 1;
+
+        transform:
+            translateY(0)
+            scale(1);
+    }
+
+    100% {
+
+        opacity: 0;
+
+        transform:
+            translateY(-35px)
+            scale(1.2);
+    }
+}
+
+
+/* =====================================================
+   EXPLOSION
+===================================================== */
+
+.explosion {
+
+    position: absolute;
+
+    width: 15px;
+
+    height: 15px;
+
+    border-radius: 50%;
+
+    border: 2px solid #ff304f;
+
+    pointer-events: none;
+
+    z-index: 15;
+
+    animation:
+        explode 0.45s forwards;
+}
+
+
+@keyframes explode {
+
+    0% {
+
+        opacity: 1;
+
+        transform: scale(0.5);
+    }
+
+    100% {
+
+        opacity: 0;
+
+        transform: scale(5);
+    }
+}
+
+
+/* =====================================================
+   COMBO
+===================================================== */
+
+#combo {
+
+    position: absolute;
+
+    top: 90px;
+
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    color: #00ff9d;
+
+    font-size: 13px;
+
+    font-weight: bold;
+
+    letter-spacing: 2px;
+
+    opacity: 0;
+
+    z-index: 30;
+
+    white-space: nowrap;
+}
+
+
+#combo.show {
+
+    opacity: 1;
+}
+
+
+/* =====================================================
+   CRITICAL MODE
+===================================================== */
+
+#criticalMode {
+
+    position: absolute;
+
+    top: 90px;
+
+    right: 15px;
+
+    color: #ff304f;
+
+    font-size: 8px;
+
+    letter-spacing: 1.5px;
+
+    opacity: 0;
+
+    z-index: 30;
+}
+
+
+#criticalMode.active {
+
+    opacity: 1;
+
+    animation:
+        criticalBlink 0.7s infinite alternate;
+}
+
+
+@keyframes criticalBlink {
+
+    from {
+        opacity: 0.4;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+
+/* =====================================================
+   SCREEN SHAKE
+===================================================== */
+
+.shake {
+
+    animation:
+        shake 0.25s;
+}
+
+
+@keyframes shake {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(5px);
+    }
+
+    75% {
+        transform: translateX(-3px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+
+/* =====================================================
+   GAME OVER SCREEN
+===================================================== */
+
+#gameOver {
+
+    display: none;
+
+    position: fixed;
+
+    inset: 0;
+
+    background:
+        radial-gradient(
+            circle at center,
+            #111923,
+            #05070a 70%
+        );
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    padding: 25px;
+
+    z-index: 100;
+
+    overflow-y: auto;
+}
+
+
+.resultBox {
+
+    width: 100%;
+
+    max-width: 520px;
+
+    padding: 20px 0;
+}
+
+
+.resultTitle {
+
+    color: #626b78;
+
+    font-size: 11px;
+
+    letter-spacing: 5px;
+
+    margin-bottom: 18px;
+}
+
+
+.result {
+
+    font-size: 30px;
+
+    font-weight: bold;
+
+    margin-bottom: 18px;
+}
+
+
+/* =====================================================
+   STATUS LINE
+===================================================== */
+
+.statusLine {
+
+    width: 100%;
+
+    max-width: 360px;
+
+    margin: 0 auto 22px auto;
+
+    height: 4px;
+
+    background: #1c232d;
+
+    overflow: hidden;
+}
+
+
+.statusFill {
+
+    height: 100%;
+
+    width: 100%;
+
+    background: #00ff9d;
+}
+
+
+/* =====================================================
+   SCORE
+===================================================== */
+
+.scoreLabel {
+
+    color: #626b78;
+
+    font-size: 9px;
+
+    letter-spacing: 3px;
+
+    margin-top: 10px;
+}
+
+
+#finalScore {
+
+    font-size: 64px;
+
+    font-weight: 800;
+
+    line-height: 1;
+
+    margin-top: 8px;
+
+    margin-bottom: 18px;
+}
+
+
+/* =====================================================
+   RESULT MESSAGE
+===================================================== */
+
+.message {
+
+    color: #9199a5;
+
+    line-height: 1.6;
+
+    margin: 20px auto;
+
+    max-width: 420px;
+
+    font-size: 14px;
+}
+
+
+/* =====================================================
+   CRISPR REVEAL
+===================================================== */
+
+.crisprReveal {
+
+    margin-top: 28px;
+
+    padding-top: 25px;
+
+    border-top: 1px solid #202732;
+}
+
+
+.discovered {
+
+    color: #626b78;
+
+    font-size: 9px;
+
+    letter-spacing: 4px;
+
+    margin-bottom: 14px;
+}
+
+
+.crisprName {
+
+    font-size: 30px;
+
+    font-weight: bold;
+
+    letter-spacing: 5px;
+
+    margin-bottom: 10px;
+}
+
+
+.crisprFull {
+
+    color: #656e7c;
+
+    font-size: 10px;
+
+    letter-spacing: 1.5px;
+
+    margin-top: 6px;
+}
+
+
+/* =====================================================
+   NEXT EXPERIMENT
+===================================================== */
+
+.nextExperiment {
+
+    margin-top: 28px;
+
+    padding: 12px 18px;
+
+    border: 1px solid #202732;
+
+    display: inline-block;
+
+    color: #777f8d;
+
+    font-size: 9px;
+
+    letter-spacing: 2px;
+}
+
+
+.nextExperiment span {
+
+    display: block;
+
+    color: white;
+
+    margin-top: 6px;
+
+    font-size: 12px;
+
+    letter-spacing: 2px;
+}
+
+
+/* =====================================================
+   REPLAY
+===================================================== */
+
+.replayButton {
+
+    margin-top: 22px;
+
+    background: transparent;
+
+    color: white;
+
+    border: 1px solid #343c48;
+
+    padding: 12px 25px;
+
+    cursor: pointer;
+
+    font-size: 12px;
+
+    letter-spacing: 1px;
+
+}
+
+
+.replayButton:hover {
+
+    background: white;
+
+    color: black;
+}
+
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    .topBar {
+
+        height: 65px;
+    }
+
+
+    .stat {
+
+        min-width: 55px;
+    }
+
+
+    .statTitle {
+
+        font-size: 8px;
+    }
+
+
+    .statValue {
+
+        font-size: 18px;
+    }
+
+
+    #gameArea {
+
+        top: 69px;
+
+        height: calc(100dvh - 69px);
+    }
+
+
+    .outbreakContainer {
+
+        top: 65px;
+    }
+
+
+    .cell {
+
+        width: 30px;
+
+        height: 30px;
+    }
+
+
+    .cell::after {
+
+        inset: 5px;
+    }
+
+
+    #criticalMode {
+
+        top: 82px;
+
+        right: 8px;
+
+        font-size: 7px;
+    }
+
+
+    #combo {
+
+        top: 82px;
+
+        font-size: 11px;
+    }
+
+
+    #gameOver {
+
+        align-items: flex-start;
+
+        padding-top: 35px;
+    }
+
+
+    .resultBox {
+
+        padding-bottom: 30px;
+    }
+
+
+    .result {
+
+        font-size: 25px;
+    }
+
+
+    #finalScore {
+
+        font-size: 55px;
+    }
+
+
+    .crisprName {
+
+        font-size: 25px;
+    }
+
+}
+
+
+@media (max-height: 600px) {
+
+    .cell {
+
+        width: 28px;
+
+        height: 28px;
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+
+<!-- =====================================================
+     START SCREEN
+===================================================== -->
+
+<section id="startScreen">
+
+    <div class="startBox">
+
+
+        <div class="experiment">
+
+            CRISPR // EXPERIMENT 01
+
+        </div>
+
+
+        <div class="logo">
+
+            CRISPR
+
+        </div>
+
+
+        <div class="subtitle">
+
+            CENTRAL RESEARCH INITIATIVE
+
+        </div>
+
+
+        <div class="warning">
+
+            ⚠ CONTAINMENT BREACH
+
+        </div>
+
+
+        <div class="description">
+
+            Something escaped the laboratory.
+
+            <br><br>
+
+            Infected cells are spreading.
+
+            <br><br>
+
+            <strong>
+                You have 40 seconds.
+            </strong>
+
+            <br>
+
+            Contain the outbreak.
+
+        </div>
+
+
+        <button
+            class="beginButton"
+            onclick="startGame()">
+
+            BEGIN EXPERIMENT
+
+        </button>
+
+
+    </div>
+
+</section>
+
+
+
+<!-- =====================================================
+     GAME SCREEN
+===================================================== -->
+
+<section id="gameScreen">
+
+
+    <div class="topBar">
+
+
+        <div class="stat">
+
+            <div class="statTitle">
+                TIME
+            </div>
+
+
+            <div
+                class="statValue"
+                id="timer">
+
+                40
+
+            </div>
+
+        </div>
+
+
+
+        <div class="stat">
+
+            <div class="statTitle">
+                SCORE
+            </div>
+
+
+            <div
+                class="statValue"
+                id="score">
+
+                0
+
+            </div>
+
+        </div>
+
+
+
+        <div class="stat">
+
+            <div class="statTitle">
+                LEVEL
+            </div>
+
+
+            <div
+                class="statValue"
+                id="level">
+
+                1
+
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+
+    <div class="outbreakContainer">
+
+        <div id="outbreakBar"></div>
+
+    </div>
+
+
+
+    <div id="combo">
+        CONTAINMENT COMBO
+    </div>
+
+
+    <div id="criticalMode">
+        ⚠ CRITICAL OUTBREAK
+    </div>
+
+
+    <div id="gameArea"></div>
+
+
+</section>
+
+
+
+<!-- =====================================================
+     FINAL SCREEN
+===================================================== -->
+
+<section id="gameOver">
+
+
+    <div class="resultBox">
+
+
+        <div class="resultTitle">
+
+            CRISPR // EXPERIMENT 01
+
+        </div>
+
+
+        <div class="result">
+
+            CONTAINMENT STATUS
+
+        </div>
+
+
+        <div class="statusLine">
+
+            <div
+                class="statusFill"
+                id="statusFill">
+
+            </div>
+
+        </div>
+
+
+        <div
+            id="statusText"
+            style="
+                color:#00ff9d;
+                font-size:10px;
+                letter-spacing:3px;
+            ">
+
+            OUTBREAK CONTAINED
+
+        </div>
+
+
+        <div class="scoreLabel">
+
+            SUBJECT SCORE
+
+        </div>
+
+
+        <div id="finalScore">
+
+            0
+
+        </div>
+
+
+        <div
+            class="message"
+            id="resultMessage">
+
+        </div>
+
+
+        <!-- CRISPR REVEAL -->
+
+        <div class="crisprReveal">
+
+
+            <div class="discovered">
+
+                YOU HAVE DISCOVERED
+
+            </div>
+
+
+            <div class="crisprName">
+
+                🧬 CRISPR
+
+            </div>
+
+
+            <div class="crisprFull">
+
+                CENTRAL RESEARCH INITIATIVE
+
+            </div>
+
+
+            <div class="crisprFull">
+
+                & STUDENT PUBLIC RELATIONS
+
+            </div>
+
+
+            <div class="crisprFull">
+
+                IIIT NAGPUR
+
+            </div>
+
+
+        </div>
+
+
+        <!-- NEXT EXPERIMENT -->
+
+        <div class="nextExperiment">
+
+            NEXT TRANSMISSION
+
+
+            <span>
+
+                EXPERIMENT 02
+                — COMING SOON
+
+            </span>
+
+        </div>
+
+
+        <br>
+
+
+        <button
+            class="replayButton"
+            onclick="location.reload()">
+
+            RUN EXPERIMENT AGAIN
+
+        </button>
+
+
+    </div>
+
+</section>
+
+
+
+<script>
+
+
+/* =====================================================
+   VARIABLES
+===================================================== */
+
+let score = 0;
+
+let timeLeft = 40;
+
+let level = 1;
+
+let gameRunning = false;
+
+let timerInterval;
+
+let spawnInterval;
+
+let combo = 0;
+
+let outbreak = 20;
+
+
+/* =====================================================
+   ELEMENTS
+===================================================== */
+
+const gameArea =
+    document.getElementById("gameArea");
+
+const timerElement =
+    document.getElementById("timer");
+
+const scoreElement =
+    document.getElementById("score");
+
+const levelElement =
+    document.getElementById("level");
+
+const outbreakBar =
+    document.getElementById("outbreakBar");
+
+const comboElement =
+    document.getElementById("combo");
+
+const criticalMode =
+    document.getElementById("criticalMode");
+
+
+/* =====================================================
+   SOUND ENGINE
+===================================================== */
+
+let audioContext;
+
+
+function initSound() {
+
+    if (!audioContext) {
+
+        audioContext =
+            new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+
+    }
+
+}
+
+
+function playSound(
+    frequency,
+    duration,
+    type = "sine"
+) {
+
+    if (!audioContext)
+        return;
+
+
+    const oscillator =
+        audioContext.createOscillator();
+
+    const gain =
+        audioContext.createGain();
+
+
+    oscillator.type = type;
+
+    oscillator.frequency.value =
+        frequency;
+
+
+    gain.gain.setValueAtTime(
+        0.08,
+        audioContext.currentTime
+    );
+
+
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        audioContext.currentTime + duration
+    );
+
+
+    oscillator.connect(gain);
+
+    gain.connect(audioContext.destination);
+
+
+    oscillator.start();
+
+    oscillator.stop(
+        audioContext.currentTime + duration
+    );
+
+}
+
+
+/* =====================================================
+   START GAME
+===================================================== */
+
+function startGame() {
+
+
+    initSound();
+
+
+    document.getElementById(
+        "startScreen"
+    ).style.display = "none";
+
+
+    document.getElementById(
+        "gameScreen"
+    ).style.display = "block";
+
+
+    score = 0;
+
+    timeLeft = 40;
+
+    level = 1;
+
+    combo = 0;
+
+    outbreak = 20;
+
+    gameRunning = true;
+
+
+    updateDisplay();
+
+
+    startTimer();
+
+    startSpawning();
+
+
+    for (
+        let i = 0;
+        i < 4;
+        i++
+    ) {
+
+        spawnCell();
+
+    }
+
+}
+
+
+/* =====================================================
+   TIMER
+===================================================== */
+
+function startTimer() {
+
+
+    timerInterval =
+        setInterval(function() {
+
+
+            timeLeft--;
+
+
+            updateDisplay();
+
+
+            /*
+                Increase difficulty every
+                8 seconds.
+            */
+
+            if (
+                timeLeft % 8 === 0 &&
+                timeLeft > 0
+            ) {
+
+                level++;
+
+                changeDifficulty();
+
+            }
+
+
+            /*
+                Critical mode during
+                final 10 seconds.
+            */
+
+            if (timeLeft <= 10) {
+
+                criticalMode
+                    .classList
+                    .add("active");
+
+                timerElement
+                    .classList
+                    .add("warningTimer");
+
+            }
+
+
+            if (timeLeft <= 0) {
+
+                endGame();
+
+            }
+
+
+        }, 1000);
+
+}
+
+
+/* =====================================================
+   SPAWNING
+===================================================== */
+
+function startSpawning() {
+
+
+    spawnInterval =
+        setInterval(function() {
+
+
+            if (!gameRunning)
+                return;
+
+
+            spawnCell();
+
+
+            /*
+                Extra cells only on desktop.
+            */
+
+            if (
+                level >= 3 &&
+                !isMobile()
+            ) {
+
+                spawnCell();
+
+            }
+
+
+        }, 950);
+
+}
+
+
+/* =====================================================
+   MOBILE DETECTION
+===================================================== */
+
+function isMobile() {
+
+    return window.innerWidth <= 600;
+
+}
+
+
+/* =====================================================
+   SPAWN CELL
+===================================================== */
+
+function spawnCell() {
+
+
+    if (!gameRunning)
+        return;
+
+
+    const cell =
+        document.createElement("div");
+
+
+    cell.classList.add("cell");
+
+
+    /*
+        Infection chance.
+    */
+
+    let infectionChance =
+        0.35 + (level * 0.03);
+
+
+    /*
+        Keep critical mode
+        playable.
+    */
+
+    if (timeLeft <= 10) {
+
+        infectionChance = 0.42;
+
+    }
+
+
+    const infected =
+        Math.random() <
+        infectionChance;
+
+
+    if (infected) {
+
+        cell.classList.add("infected");
+
+    }
+
+    else {
+
+        cell.classList.add("healthy");
+
+    }
+
+
+    /* =================================================
+       SAFE POSITIONING
+    ================================================= */
+
+    const areaWidth =
+        gameArea.clientWidth;
+
+    const areaHeight =
+        gameArea.clientHeight;
+
+
+    const cellSize =
+        isMobile()
+            ? 30
+            : 38;
+
+
+    const padding = 8;
+
+
+    const maxX =
+        Math.max(
+            padding,
+            areaWidth -
+            cellSize -
+            padding
+        );
+
+
+    const maxY =
+        Math.max(
+            padding,
+            areaHeight -
+            cellSize -
+            padding
+        );
+
+
+    const x =
+        padding +
+        Math.random() *
+        (maxX - padding);
+
+
+    const y =
+        padding +
+        Math.random() *
+        (maxY - padding);
+
+
+    cell.style.left =
+        Math.round(x) + "px";
+
+
+    cell.style.top =
+        Math.round(y) + "px";
+
+
+    /*
+        Movement.
+    */
+
+    let moveX =
+        (Math.random() - 0.5)
+        * (20 + level * 8);
+
+
+    let moveY =
+        (Math.random() - 0.5)
+        * (20 + level * 8);
+
+
+    if (isMobile()) {
+
+        moveX *= 0.5;
+
+        moveY *= 0.5;
+
+    }
+
+
+    cell.animate(
+
+        [
+            {
+                transform:
+                    "translate(0,0)"
+            },
+
+            {
+                transform:
+                    `translate(${moveX}px,${moveY}px)`
+            }
+
+        ],
+
+        {
+
+            duration:
+                Math.max(
+                    1200,
+                    1700 -
+                    (level * 100)
+                ),
+
+            direction:
+                "alternate",
+
+            iterations:
+                Infinity,
+
+            easing:
+                "ease-in-out"
+
+        }
+
+    );
+
+
+    /*
+        CLICK
+    */
+
+    cell.addEventListener(
+        "click",
+        function() {
+
+
+            if (!gameRunning)
+                return;
+
+
+            /*
+                INFECTED
+            */
+
+            if (
+                cell.classList
+                    .contains("infected")
+            ) {
+
+
+                combo++;
+
+
+                let points = 10;
+
+
+                if (combo >= 3) {
+
+                    points +=
+                        Math.min(
+                            combo * 2,
+                            20
+                        );
+
+                }
+
+
+                score += points;
+
+
+                outbreak -= 3;
+
+
+                if (outbreak < 0)
+                    outbreak = 0;
+
+
+                createExplosion(
+                    cell
+                );
+
+
+                showHit(
+                    cell,
+                    "+" + points,
+                    true
+                );
+
+
+                playSound(
+                    700,
+                    0.08
+                );
+
+
+                updateCombo();
+
+
+                cell.remove();
+
+            }
+
+
+            /*
+                HEALTHY
+            */
+
+            else {
+
+
+                combo = 0;
+
+
+                score -= 5;
+
+
+                if (score < 0)
+                    score = 0;
+
+
+                outbreak += 5;
+
+
+                if (outbreak > 100)
+                    outbreak = 100;
+
+
+                showHit(
+                    cell,
+                    "-5",
+                    false
+                );
+
+
+                playSound(
+                    150,
+                    0.12,
+                    "sawtooth"
+                );
+
+
+                document.body
+                    .classList
+                    .add("shake");
+
+
+                setTimeout(
+                    function() {
+
+                        document.body
+                            .classList
+                            .remove("shake");
+
+                    },
+                    250
+                );
+
+
+                updateCombo();
+
+
+                cell.remove();
+
+            }
+
+
+            updateDisplay();
+
+        }
+    );
+
+
+    gameArea.appendChild(cell);
+
+
+    /*
+        Automatic removal.
+    */
+
+    setTimeout(
+        function() {
+
+
+            if (
+                cell.parentNode
+            ) {
+
+
+                if (
+                    cell.classList
+                        .contains("infected")
+                ) {
+
+                    outbreak += 2;
+
+
+                    if (outbreak > 100)
+                        outbreak = 100;
+
+                }
+
+
+                cell.remove();
+
+            }
+
+
+        },
+
+        Math.max(
+            1800,
+            3000 -
+            (level * 200)
+        )
+
+    );
+
+}
+
+
+/* =====================================================
+   DIFFICULTY
+===================================================== */
+
+function changeDifficulty() {
+
+
+    clearInterval(
+        spawnInterval
+    );
+
+
+    let speed =
+        950 -
+        (level * 80);
+
+
+    if (isMobile()) {
+
+        if (speed < 450)
+            speed = 450;
+
+    }
+
+    else {
+
+        if (speed < 300)
+            speed = 300;
+
+    }
+
+
+    spawnInterval =
+        setInterval(
+            function() {
+
+
+                if (!gameRunning)
+                    return;
+
+
+                spawnCell();
+
+
+                if (
+                    level >= 3 &&
+                    !isMobile() &&
+                    timeLeft > 10
+                ) {
+
+                    spawnCell();
+
+                }
+
+
+            },
+
+            speed
+        );
+
+}
+
+
+/* =====================================================
+   EXPLOSION
+===================================================== */
+
+function createExplosion(cell) {
+
+
+    const explosion =
+        document.createElement("div");
+
+
+    explosion.classList
+        .add("explosion");
+
+
+    explosion.style.left =
+        cell.style.left;
+
+
+    explosion.style.top =
+        cell.style.top;
+
+
+    gameArea.appendChild(
+        explosion
+    );
+
+
+    setTimeout(
+        function() {
+
+            explosion.remove();
+
+        },
+        500
+    );
+
+}
+
+
+/* =====================================================
+   SCORE POPUP
+===================================================== */
+
+function showHit(
+    cell,
+    text,
+    good
+) {
+
+
+    const hit =
+        document.createElement("div");
+
+
+    hit.classList.add("hit");
+
+
+    if (good) {
+
+        hit.classList
+            .add("goodHit");
+
+    }
+
+    else {
+
+        hit.classList
+            .add("badHit");
+
+    }
+
+
+    hit.innerText =
+        text;
+
+
+    hit.style.left =
+        cell.style.left;
+
+
+    hit.style.top =
+        cell.style.top;
+
+
+    gameArea.appendChild(
+        hit
+    );
+
+
+    setTimeout(
+        function() {
+
+            hit.remove();
+
+        },
+        700
+    );
+
+}
+
+
+/* =====================================================
+   COMBO
+===================================================== */
+
+function updateCombo() {
+
+
+    if (combo >= 3) {
+
+
+        comboElement.innerText =
+            "CONTAINMENT COMBO ×"
+            + combo;
+
+
+        comboElement
+            .classList
+            .add("show");
+
+
+    }
+
+    else {
+
+
+        comboElement
+            .classList
+            .remove("show");
+
+    }
+
+}
+
+
+/* =====================================================
+   DISPLAY
+===================================================== */
+
+function updateDisplay() {
+
+
+    timerElement.innerText =
+        timeLeft;
+
+
+    scoreElement.innerText =
+        score;
+
+
+    levelElement.innerText =
+        level;
+
+
+    outbreakBar.style.width =
+        outbreak + "%";
+
+
+    if (
+        outbreak >= 70 ||
+        timeLeft <= 10
+    ) {
+
+        criticalMode
+            .classList
+            .add("active");
+
+    }
+
+}
+
+
+/* =====================================================
+   END GAME
+===================================================== */
+
+function endGame() {
+
+
+    if (!gameRunning)
+        return;
+
+
+    gameRunning = false;
+
+
+    clearInterval(
+        timerInterval
+    );
+
+
+    clearInterval(
+        spawnInterval
+    );
+
+
+    gameArea.innerHTML =
+        "";
+
+
+    document.getElementById(
+        "gameOver"
+    ).style.display =
+        "flex";
+
+
+    document.getElementById(
+        "finalScore"
+    ).innerText =
+        score;
+
+
+    let message;
+
+
+    let success =
+        false;
+
+
+    /*
+        RESULT
+    */
+
+    if (
+        score >= 450 &&
+        outbreak < 40
+    ) {
+
+
+        message =
+            "OUTBREAK DESTROYED. Exceptional containment. You are cleared for advanced experimentation.";
+
+        success = true;
+
+
+    }
+
+    else if (
+        score >= 280
+    ) {
+
+
+        message =
+            "CONTAINMENT SUCCESSFUL. The laboratory survived your intervention.";
+
+        success = true;
+
+
+    }
+
+    else if (
+        score >= 130
+    ) {
+
+
+        message =
+            "PARTIAL CONTAINMENT. Several infected cells escaped the laboratory.";
+
+
+    }
+
+    else {
+
+
+        message =
+            "CONTAINMENT FAILED. The outbreak has spread beyond acceptable limits.";
+
+    }
+
+
+    document.getElementById(
+        "resultMessage"
+    ).innerText =
+        message;
+
+
+    /*
+        Update final status.
+    */
+
+    const statusText =
+        document.getElementById(
+            "statusText"
+        );
+
+
+    const statusFill =
+        document.getElementById(
+            "statusFill"
+        );
+
+
+    if (success) {
+
+
+        statusText.innerText =
+            "OUTBREAK CONTAINED";
+
+
+        statusText.style.color =
+            "#00ff9d";
+
+
+        statusFill.style.background =
+            "#00ff9d";
+
+
+    }
+
+    else if (score >= 130) {
+
+
+        statusText.innerText =
+            "PARTIAL CONTAINMENT";
+
+
+        statusText.style.color =
+            "#ffd166";
+
+
+        statusFill.style.background =
+            "#ffd166";
+
+
+        statusFill.style.width =
+            "65%";
+
+
+    }
+
+    else {
+
+
+        statusText.innerText =
+            "CONTAINMENT FAILED";
+
+
+        statusText.style.color =
+            "#ff304f";
+
+
+        statusFill.style.background =
+            "#ff304f";
+
+
+        statusFill.style.width =
+            "30%";
+
+    }
+
+
+    playSound(
+        success ? 700 : 120,
+        0.5
+    );
+
+}
+
+
+/* =====================================================
+   SCREEN RESIZE
+===================================================== */
+
+window.addEventListener(
+    "resize",
+    function() {
+
+
+        if (!gameRunning)
+            return;
+
+
+        const cells =
+            document.querySelectorAll(
+                ".cell"
+            );
+
+
+        const areaWidth =
+            gameArea.clientWidth;
+
+
+        const areaHeight =
+            gameArea.clientHeight;
+
+
+        const cellSize =
+            isMobile()
+                ? 30
+                : 38;
+
+
+        cells.forEach(
+            function(cell) {
+
+
+                let x =
+                    parseFloat(
+                        cell.style.left
+                    );
+
+
+                let y =
+                    parseFloat(
+                        cell.style.top
+                    );
+
+
+                const maxX =
+                    Math.max(
+                        5,
+                        areaWidth -
+                        cellSize -
+                        5
+                    );
+
+
+                const maxY =
+                    Math.max(
+                        5,
+                        areaHeight -
+                        cellSize -
+                        5
+                    );
+
+
+                if (x > maxX)
+                    x = maxX;
+
+
+                if (y > maxY)
+                    y = maxY;
+
+
+                cell.style.left =
+                    x + "px";
+
+
+                cell.style.top =
+                    y + "px";
+
+            }
+        );
+
+    }
+);
+
+</script>
+
+
+</body>
+
+</html>
